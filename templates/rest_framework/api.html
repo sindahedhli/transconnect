@@ -1,0 +1,20 @@
+{% extends "rest_framework/api.html" %}
+{% comment %}
+  Surcharge de l'API navigable DRF : boutons de navigation du cycle JWT
+  /api/  ->  [Login]   |   /api/login/  ->  [Logout]   |   /api/logout/  ->  [Login]
+{% endcomment %}
+{% block breadcrumbs %}
+{{ block.super }}
+{% url 'api_root' as u_root %}{% url 'api_login' as u_login %}{% url 'api_logout' as u_logout %}
+<div class="text-right" style="margin: 0 0 15px 0;">
+  {% if request.path == u_root %}
+    <a class="btn btn-primary" href="{{ u_login }}" rel="nofollow">Login</a>
+  {% elif request.path == u_login %}
+    <a class="btn btn-primary" href="{{ u_logout }}" rel="nofollow">Logout</a>
+    <a class="btn btn-primary" href="{{ u_root }}" rel="nofollow">Api Root</a>
+  {% elif request.path == u_logout %}
+    <a class="btn btn-primary" href="{{ u_login }}" rel="nofollow">Login</a>
+    <a class="btn btn-primary" href="{{ u_root }}" rel="nofollow">Api Root</a>
+  {% endif %}
+</div>
+{% endblock %}

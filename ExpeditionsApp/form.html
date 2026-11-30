@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Expédition{% endblock %}
+{% block content %}
+<h2>{% if object %}Modifier {{ object.reference }}{% else %}Nouvelle expédition{% endif %}</h2>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Enregistrer</button>
+</form>
+<a href="{% url 'expeditions:liste' %}">← Annuler</a>
+{% endblock %}

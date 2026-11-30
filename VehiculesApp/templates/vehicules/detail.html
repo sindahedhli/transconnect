@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ vehicule.immatriculation }}{% endblock %}
+
+{% block content %}
+<h2>Véhicule {{ vehicule.immatriculation|upper }}</h2>
+<p>
+    <strong>Type :</strong> {{ vehicule.get_type_vehicule_display }}<br>
+    <strong>Capacité :</strong> {{ vehicule.capacite_kg }} kg<br>
+    <strong>Disponible :</strong> {{ vehicule.disponible|yesno:"oui,non" }}<br>
+    <strong>Propriétaire :</strong>
+    <a href="{% url 'entreprises:detail' vehicule.entreprise.pk %}">{{ vehicule.entreprise.raison_sociale|title }}</a><br>
+    <strong>Ajouté il y a :</strong> {{ vehicule.created_at|timesince }}
+</p>
+
+<h3>{{ offres|length }} offre{{ offres|length|pluralize }} avec ce véhicule</h3>
+<ul>
+    {% for offre in offres %}
+        <li>
+            <a href="{% url 'offres:detail' offre.pk %}">Offre #{{ offre.pk }}</a>
+            — expédition {{ offre.expedition.reference }},
+            {{ offre.prix|floatformat:2 }} DT
+            — <span class="badge">{{ offre.get_statut_display }}</span>
+        </li>
+    {% empty %}
+        <li>Ce véhicule n'a encore été utilisé dans aucune offre.</li>
+    {% endfor %}
+</ul>
+
+{% if user.is_authenticated and vehicule.entreprise == user.entreprise %}
+<form method="post" action="{% url 'vehicules:supprimer' vehicule.pk %}"
+      onsubmit="return confirm('Supprimer définitivement ce véhicule ?');">
+    {% csrf_token %}
+    <button type="submit" class="btn-danger">Supprimer ce véhicule</button>
+</form>
+{% endif %}
+
+<p><a href="{% url 'vehicules:liste' %}">← Retour à la liste</a></p>
+{% endblock %}

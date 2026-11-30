@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Supprimer {{ object.reference }} ?</h2>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">Oui, supprimer</button>
+  <a href="{% url 'expeditions:liste' %}">Annuler</a>
+</form>
+{% endblock %}

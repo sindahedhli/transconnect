@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ expedition.reference }}{% endblock %}
+
+{% block content %}
+<h2>Expédition {{ expedition.reference }}</h2>
+<p>
+    <strong>Chargeur :</strong>
+    <a href="{% url 'entreprises:detail' expedition.entreprise.pk %}">{{ expedition.entreprise.raison_sociale|title }}</a><br>
+    <strong>Trajet :</strong> {{ expedition.ville_depart }} → {{ expedition.ville_arrivee }}<br>
+    <strong>Poids :</strong> {{ expedition.poids_kg|floatformat:2 }} kg<br>
+    <strong>Date souhaitée :</strong> {{ expedition.date_souhaitee|date:"d/m/Y" }}<br>
+    <strong>Statut :</strong> {{ expedition.get_statut_display }}<br>
+    <strong>Créée il y a :</strong> {{ expedition.created_at|timesince }}
+</p>
+<p>{{ expedition.description|default:"Aucune description fournie."|linebreaksbr }}</p>
+
+<h3>{{ offres|length }} offre{{ offres|length|pluralize }} reçue{{ offres|length|pluralize }}</h3>
+<ul>
+    {% for offre in offres %}
+        <li>
+            <a href="{% url 'offres:detail' offre.pk %}">Offre #{{ offre.pk }}</a>
+            — {{ offre.transporteur.raison_sociale }}
+            ({{ offre.vehicule.immatriculation }}),
+            {{ offre.prix|floatformat:2 }} DT en {{ offre.delai_jours }} jour{{ offre.delai_jours|pluralize }}
+            — <span class="badge">{{ offre.get_statut_display }}</span>
+        </li>
+    {% empty %}
+        <li>Aucune offre pour cette expédition.</li>
+    {% endfor %}
+</ul>
+
+{% if user.is_authenticated %}
+    {% if user.entreprise == expedition.entreprise %}
+        <p><a href="{% url 'expeditions:update' expedition.pk %}">Modifier</a></p>
+        <form method="post" action="{% url 'expeditions:supprimer' expedition.reference %}"
+              onsubmit="return confirm('Supprimer définitivement cette expédition et ses offres ?');">
+            {% csrf_token %}
+            <button type="submit" class="btn-danger">Supprimer cette expédition</button>
+        </form>
+    {% elif user.entreprise.type_entreprise == 'transporteur' and expedition.statut == 'publiee' %}
+        <p><a href="{% url 'offres:ajouter' %}?expedition={{ expedition.pk }}">Proposer une offre</a></p>
+    {% endif %}
+{% endif %}

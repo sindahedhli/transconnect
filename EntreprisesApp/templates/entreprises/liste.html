@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Entreprises{% endblock %}
+
+{% block content %}
+<h2>Entreprises ({{ entreprises|length }})</h2>
+<ul>
+    {% for entreprise in entreprises %}
+        <li>
+            <a href="{% url 'entreprises:detail' entreprise.pk %}">{{ entreprise.raison_sociale|title }}</a>
+            — {{ entreprise.get_type_entreprise_display }}
+            <br>
+            <small>Matricule fiscal : {{ entreprise.matricule_fiscal|upper }}
+            — inscrite il y a {{ entreprise.created_at|timesince }}</small>
+        </li>
+    {% empty %}
+        <li>Aucune entreprise enregistrée pour le moment.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

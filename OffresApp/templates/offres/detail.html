@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Offre #{{ offre.pk }}{% endblock %}
+
+{% block content %}
+<h2>Offre #{{ offre.pk }}</h2>
+<p>
+    <strong>Expédition :</strong>
+    <a href="{% url 'expeditions:detail' offre.expedition.reference %}">{{ offre.expedition.reference }}</a>
+    ({{ offre.expedition.ville_depart }} → {{ offre.expedition.ville_arrivee }})<br>
+    <strong>Transporteur :</strong>
+    <a href="{% url 'entreprises:detail' offre.transporteur.pk %}">{{ offre.transporteur.raison_sociale|title }}</a><br>
+    <strong>Véhicule :</strong>
+    <a href="{% url 'vehicules:detail' offre.vehicule.pk %}">{{ offre.vehicule.immatriculation|upper }}</a><br>
+    <strong>Prix :</strong> {{ offre.prix|floatformat:2 }} DT<br>
+    <strong>Délai :</strong> {{ offre.delai_jours }} jour{{ offre.delai_jours|pluralize }}<br>
+    <strong>Statut :</strong> <span class="badge">{{ offre.get_statut_display }}</span><br>
+    <strong>Proposée le :</strong> {{ offre.date_proposition|date:"d/m/Y" }}
+</p>
+
+<form method="post" action="{% url 'offres:supprimer' offre.pk %}"
+      onsubmit="return confirm('Supprimer définitivement cette offre ?');">
+    {% csrf_token %}
+    <button type="submit" class="btn-danger">Supprimer cette offre</button>
+</form>
+<p><a href="{% url 'offres:liste' %}">← Retour à la liste</a></p>
+{% endblock %}

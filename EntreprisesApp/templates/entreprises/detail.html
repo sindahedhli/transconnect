@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ entreprise.raison_sociale }}{% endblock %}
+
+{% block content %}
+<h2>{{ entreprise.raison_sociale|title }}</h2>
+<p>
+    <strong>Type :</strong> {{ entreprise.get_type_entreprise_display }}<br>
+    <strong>Matricule fiscal :</strong> {{ entreprise.matricule_fiscal|upper }}<br>
+    <strong>Adresse :</strong> {{ entreprise.adresse|linebreaksbr }}<br>
+    <strong>Compte :</strong> {{ entreprise.utilisateur.username }}
+    ({{ entreprise.utilisateur.email|default:"email non renseigné" }})
+</p>
+
+{% if entreprise.type_entreprise == 'transporteur' %}
+    <h3>{{ vehicules|length }} véhicule{{ vehicules|length|pluralize }}</h3>
+    <ul>
+        {% for vehicule in vehicules %}
+            <li>
+                <a href="{% url 'vehicules:detail' vehicule.pk %}">{{ vehicule.immatriculation|upper }}</a>
+                — {{ vehicule.get_type_vehicule_display }}, {{ vehicule.capacite_kg }} kg
+                — disponible : {{ vehicule.disponible|yesno:"oui,non" }}
+            </li>
+        {% empty %}
+            <li>Cette entreprise ne possède aucun véhicule.</li>
+        {% endfor %}
+    </ul>
+
+    <h3>{{ offres|length }} offre{{ offres|length|pluralize }} déposée{{ offres|length|pluralize }}</h3>
+    <ul>
+        {% for offre in offres %}
+            <li>
+                <a href="{% url 'offres:detail' offre.pk %}">Offre #{{ offre.pk }}</a>
+                — {{ offre.expedition.reference }}
+                — <span class="badge">{{ offre.get_statut_display }}</span>
+            </li>
+        {% empty %}
+            <li>Aucune offre déposée.</li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <h3>{{ expeditions|length }} expédition{{ expeditions|length|pluralize }}</h3>
+    <ul>
+        {% for expedition in expeditions %}
+            <li>
+                <a href="{% url 'expeditions:detail' expedition.reference %}">{{ expedition.reference }}</a>
+                — {{ expedition.ville_depart }} → {{ expedition.ville_arrivee }}
+                — {{ expedition.get_statut_display }}
+            </li>
+        {% empty %}
+            <li>Aucune expédition créée par cette entreprise.</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<p><a href="{% url 'entreprises:liste' %}">← Retour à la liste</a></p>
+{% endblock %}

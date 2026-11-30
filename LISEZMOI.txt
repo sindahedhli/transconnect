@@ -1,0 +1,46 @@
+1) py -m pip install -r requirements.txt
+2) py manage.py migrate            (crée aussi les tables de blacklist JWT)
+3) py manage.py createsuperuser    (l'e-mail doit finir par @gmail.com : règle du modèle Utilisateur)
+4) py manage.py runserver
+Puis ouvrir http://127.0.0.1:8000
+
+--- Variables d'environnement (jamais de secret en dur) ---
+JWT_SIGNING_KEY, DJANGO_SECRET_KEY, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD
+(sans EMAIL_HOST_PASSWORD, les mails s'affichent dans le terminal)
+PowerShell :  $env:JWT_SIGNING_KEY = "une-longue-cle-aleatoire-de-32-caracteres-minimum"
+
+--- API sécurisée par JWT (chapitre 8) ---
+POST /api/login/             {"username": "...", "password": "..."}  -> access + refresh + user   (LOGIN)
+POST /api/logout/            {"refresh": "..."}  (public, sans Bearer)                          (LOGOUT, blacklist)
+
+Endpoints standards simplejwt (équivalents / compléments) :
+POST /api/token/             {"username": "...", "password": "..."}  -> access + refresh
+POST /api/token/refresh/     {"refresh": "..."}                      -> nouvel access (+ nouveau refresh)
+POST /api/token/verify/      {"token": "..."}                        -> 200 si valide
+POST /api/token/blacklist/   {"refresh": "..."}                      -> déconnexion côté serveur
+
+Tout le reste de /api/ exige  Authorization: Bearer <access>  (sinon 401) :
+/api/me/, /api/entreprises/, /api/vehicules/, /api/expeditions/, /api/offres/
+
+IMPORTANT : un navigateur qui ouvre /api/expeditions/ n'envoie PAS le header Bearer,
+donc le 401 est le comportement CORRECT. Testez avec PowerShell, curl ou Postman :
+
+  # PowerShell
+  $r = Invoke-RestMethod -Method Post http://127.0.0.1:8000/api/token/ -ContentType "application/json" -Body '{"username":"VOTRE_USER","password":"VOTRE_MDP"}'
+  $h = @{ Authorization = "Bearer $($r.access)" }
+  Invoke-RestMethod http://127.0.0.1:8000/api/me/ -Headers $h
+  Invoke-RestMethod http://127.0.0.1:8000/api/expeditions/ -Headers $h
+
+  # Login puis logout (PowerShell)
+  $r = Invoke-RestMethod -Method Post http://127.0.0.1:8000/api/login/ -ContentType "application/json" -Body '{"username":"VOTRE_USER","password":"VOTRE_MDP"}'
+  $h = @{ Authorization = "Bearer $($r.access)" }
+  Invoke-RestMethod -Method Post http://127.0.0.1:8000/api/logout/ -Headers $h -ContentType "application/json" -Body (@{refresh=$r.refresh} | ConvertTo-Json)
+  # le refresh est maintenant révoqué : /api/token/refresh/ renvoie 401
+
+  # curl (cmd/bash)
+  curl -X POST http://127.0.0.1:8000/api/token/ -H "Content-Type: application/json" -d "{\"username\":\"u\",\"password\":\"p\"}"
+  curl http://127.0.0.1:8000/api/expeditions/ -H "Authorization: Bearer <access>"
+
+Décoder le payload (aucune clé nécessaire) : coller l'access sur https://jwt.io
+
+Tests : py manage.py test EntreprisesApp

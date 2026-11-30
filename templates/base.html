@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Accueil{% endblock %} — TransConnect</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f6f7f9; color: #222; }
+        nav { background: #1f3a5f; padding: 12px 24px; }
+        nav a { color: white; text-decoration: none; margin-right: 20px; font-weight: bold; }
+        nav a:hover { text-decoration: underline; }
+        main { max-width: 900px; margin: 24px auto; background: white; padding: 24px; border-radius: 8px; }
+        li { margin-bottom: 12px; }
+        .msg { padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; }
+        .msg.success { background: #dff0d8; }
+        .msg.error { background: #f2dede; }
+        .btn-danger { background: #d9534f; color: white; border: 0; padding: 8px 14px; border-radius: 4px; cursor: pointer; }
+        .badge { color: white; background: #777; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'expeditions:liste' %}">Expéditions</a>
+        <a href="{% url 'vehicules:liste' %}">Véhicules</a>
+        <a href="{% url 'offres:liste' %}">Offres</a>
+        <a href="{% url 'entreprises:liste' %}">Entreprises</a>
+        {% if user.is_authenticated %}
+            {% if user.entreprise %}
+                {% if user.entreprise.type_entreprise == 'transporteur' %}
+                    <a href="{% url 'entreprises:detail' user.entreprise.pk %}">Mes véhicules</a>
+                    <a href="{% url 'vehicules:ajouter' %}">Ajouter un véhicule</a>
+                {% elif user.entreprise.type_entreprise == 'chargeur' %}
+                    <a href="{% url 'expeditions:create' %}">Publier une expédition</a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'entreprises:ajouter' %}">Créer mon entreprise</a>
+            {% endif %}
+        {% endif %}
+        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+    
+        <span style="float:right">
+        {% if user.is_authenticated %}
+            <span style="color:white">Connecté : {{ user.username }}</span>
+            <form method="post" action="{% url 'logout' %}" style="display:inline">
+                {% csrf_token %}
+                <button type="submit">Se déconnecter</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">Se connecter</a>
+            <a href="{% url 'inscription' %}">Créer un compte</a>
+        {% endif %}
+        </span>
+    </nav><main>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="msg {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>
